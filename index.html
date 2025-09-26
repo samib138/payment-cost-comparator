@@ -1,0 +1,479 @@
+# payment-cost-comparator<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>International Payment Cost Comparator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.95em;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .method-card {
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .method-card.traditional {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .method-card.crypto {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        }
+
+        .method-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .cost-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 2px solid rgba(0,0,0,0.2);
+        }
+
+        .cost-label {
+            color: #555;
+        }
+
+        .cost-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .savings-banner {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .savings-amount {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .savings-percentage {
+            font-size: 1.3em;
+            opacity: 0.95;
+        }
+
+        .breakdown-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .breakdown-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .breakdown-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .info-banner {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-banner p {
+            color: #1565c0;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .calculator-card {
+                padding: 25px;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 International Payment Cost Comparator</h1>
+            <p>Calculate your savings with Web3 payroll payments vs traditional methods</p>
+        </div>
+
+        <div class="calculator-card">
+            <div class="input-section">
+                <h2 class="section-title">Payment Details</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="payment-amount">Payment Amount (USD)</label>
+                        <input type="number" id="payment-amount" value="50000" min="100" step="100">
+                    </div>
+                    <div class="input-group">
+                        <label for="payment-frequency">Monthly Payments</label>
+                        <input type="number" id="payment-frequency" value="10" min="1" max="1000">
+                    </div>
+                    <div class="input-group">
+                        <label for="employee-count">Number of International Employees</label>
+                        <input type="number" id="employee-count" value="5" min="1" max="10000">
+                    </div>
+                </div>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="payment-corridor">Payment Corridor</label>
+                        <select id="payment-corridor">
+                            <option value="high">High Cost (US → Europe, Asia)</option>
+                            <option value="medium">Medium Cost (Europe → Europe)</option>
+                            <option value="low">Low Cost (Regional)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="urgency">Payment Urgency</label>
+                        <select id="urgency">
+                            <option value="standard">Standard (3-5 days)</option>
+                            <option value="express">Express (1-2 days)</option>
+                            <option value="instant">Instant (same day)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="calculate-btn" onclick="calculateCosts()">Calculate Savings</button>
+            </div>
+
+            <div class="results-section" id="results">
+                <h2 class="section-title">Cost Comparison</h2>
+                
+                <div class="comparison-grid">
+                    <div class="method-card traditional">
+                        <div class="method-title">
+                            🏦 Traditional Wire Transfer
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Wire Transfer Fees</span>
+                            <span class="cost-value" id="trad-wire-fee">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">FX Conversion (3.5%)</span>
+                            <span class="cost-value" id="trad-fx-fee">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Compliance & Admin</span>
+                            <span class="cost-value" id="trad-compliance">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Processing Time</span>
+                            <span class="cost-value" id="trad-time">0 days</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">TOTAL PER MONTH</span>
+                            <span class="cost-value" id="trad-total">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="method-card crypto">
+                        <div class="method-title">
+                            ⚡ Web3 Crypto Payment
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Network Fees</span>
+                            <span class="cost-value" id="crypto-network">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Platform Fee (1.5%)</span>
+                            <span class="cost-value" id="crypto-platform">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Compliance (Automated)</span>
+                            <span class="cost-value" id="crypto-compliance">$0</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Processing Time</span>
+                            <span class="cost-value" id="crypto-time">Minutes</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">TOTAL PER MONTH</span>
+                            <span class="cost-value" id="crypto-total">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="savings-banner">
+                    <div>💰 Your Monthly Savings</div>
+                    <div class="savings-amount" id="savings-amount">$0</div>
+                    <div class="savings-percentage" id="savings-percentage">0% cost reduction</div>
+                </div>
+
+                <div class="breakdown-section">
+                    <h3 class="section-title">Annual Impact</h3>
+                    <div class="breakdown-grid">
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">Annual Savings</div>
+                            <div class="breakdown-value" id="annual-savings">$0</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">Time Saved</div>
+                            <div class="breakdown-value" id="time-saved">0 days</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">Cost per Transfer</div>
+                            <div class="breakdown-value" id="cost-per-transfer">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-banner">
+                    <p><strong>💡 Pro Tip:</strong> Web3 payments eliminate intermediary banks, reduce FX markups, and provide instant settlement. Perfect for businesses with remote teams across multiple countries.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateCosts() {
+            const amount = parseFloat(document.getElementById('payment-amount').value);
+            const frequency = parseInt(document.getElementById('payment-frequency').value);
+            const employeeCount = parseInt(document.getElementById('employee-count').value);
+            const corridor = document.getElementById('payment-corridor').value;
+            const urgency = document.getElementById('urgency').value;
+
+            const totalMonthlyVolume = amount * frequency;
+
+            // Traditional Banking Costs
+            let wireFeePerTx = 35;
+            let fxMarkup = 0.035;
+            let compliancePerEmployee = 50;
+
+            if (corridor === 'high') {
+                wireFeePerTx = 45;
+                fxMarkup = 0.045;
+            } else if (corridor === 'low') {
+                wireFeePerTx = 25;
+                fxMarkup = 0.025;
+            }
+
+            if (urgency === 'express') {
+                wireFeePerTx += 25;
+            } else if (urgency === 'instant') {
+                wireFeePerTx += 50;
+            }
+
+            const tradWireFees = wireFeePerTx * frequency;
+            const tradFxFees = totalMonthlyVolume * fxMarkup;
+            const tradCompliance = compliancePerEmployee * employeeCount;
+            const tradTotal = tradWireFees + tradFxFees + tradCompliance;
+
+            // Crypto/Web3 Costs
+            const networkFeePerTx = 3;
+            const platformFee = 0.015;
+            const cryptoCompliancePerEmployee = 10;
+
+            const cryptoNetworkFees = networkFeePerTx * frequency;
+            const cryptoPlatformFees = totalMonthlyVolume * platformFee;
+            const cryptoCompliance = cryptoCompliancePerEmployee * employeeCount;
+            const cryptoTotal = cryptoNetworkFees + cryptoPlatformFees + cryptoCompliance;
+
+            // Savings
+            const monthlySavings = tradTotal - cryptoTotal;
+            const savingsPercentage = ((monthlySavings / tradTotal) * 100).toFixed(1);
+            const annualSavings = monthlySavings * 12;
+
+            // Time calculations
+            let tradDays = 4;
+            if (urgency === 'express') tradDays = 1.5;
+            if (urgency === 'instant') tradDays = 1;
+
+            const timeSavedPerYear = (tradDays * frequency * 12);
+            const costPerTransferCrypto = (cryptoTotal / frequency).toFixed(2);
+
+            // Update UI
+            document.getElementById('trad-wire-fee').textContent = '$' + tradWireFees.toLocaleString();
+            document.getElementById('trad-fx-fee').textContent = '$' + tradFxFees.toLocaleString();
+            document.getElementById('trad-compliance').textContent = '$' + tradCompliance.toLocaleString();
+            document.getElementById('trad-time').textContent = tradDays + ' days';
+            document.getElementById('trad-total').textContent = '$' + tradTotal.toLocaleString();
+
+            document.getElementById('crypto-network').textContent = '$' + cryptoNetworkFees.toLocaleString();
+            document.getElementById('crypto-platform').textContent = '$' + cryptoPlatformFees.toLocaleString();
+            document.getElementById('crypto-compliance').textContent = '$' + cryptoCompliance.toLocaleString();
+            document.getElementById('crypto-total').textContent = '$' + cryptoTotal.toLocaleString();
+
+            document.getElementById('savings-amount').textContent = '$' + monthlySavings.toLocaleString();
+            document.getElementById('savings-percentage').textContent = savingsPercentage + '% cost reduction';
+            document.getElementById('annual-savings').textContent = '$' + annualSavings.toLocaleString();
+            document.getElementById('time-saved').textContent = Math.round(timeSavedPerYear) + ' days';
+            document.getElementById('cost-per-transfer').textContent = '$' + costPerTransferCrypto;
+
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Calculate on page load with default values
+        window.addEventListener('load', calculateCosts);
+    </script>
+</body>
+</html>
